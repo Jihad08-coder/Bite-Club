@@ -1,0 +1,10 @@
+{% extends 'base.html' %}{% block title %}চেকআউট{% endblock %}{% block content %}<section class="page-section"><a href="/cart" class="back-link">{{ icon('prev',15) }} কার্টে ফিরুন</a><h1>চেকআউট</h1>
+<div class="checkout-grid"><form class="panel form-stack" method="post">{{ csrf_field() }}<input type="hidden" name="token" value="{{ token }}"><input type="hidden" name="quote" value="{{ quote }}">
+<h2>{{ icon('pin',22) }} ডেলিভারির ঠিকানা</h2>
+{% if previous and request.method=='GET' %}<p class="muted">আগের অর্ডারের ঠিকানা দেওয়া আছে। চাইলে বদলে নিন।</p>{% endif %}
+<label>প্রাপকের নাম<input name="recipient" autocomplete="name" maxlength="80" value="{{ request.form.get('recipient',previous.recipient if previous else g.user.name) }}" required></label>
+<label>মোবাইল নম্বর<input name="phone" type="tel" autocomplete="tel" maxlength="22" placeholder="01XXXXXXXXX" value="{{ request.form.get('phone',previous.phone if previous else '') }}" required></label>
+<label>সম্পূর্ণ ঠিকানা<textarea name="address" autocomplete="street-address" placeholder="বাসা, রোড, এলাকা ও শহর" minlength="5" maxlength="400" required>{{ request.form.get('address',previous.address if previous else '') }}</textarea></label>
+<label>ডেলিভারি নির্দেশনা (ঐচ্ছিক)<input name="note" maxlength="400" value="{{ request.form.get('note','') }}"></label>
+<p class="payment-note">{{ icon('cash') }} ক্যাশ অন ডেলিভারি</p><button class="btn btn-primary" {% if not is_open %}disabled{% endif %}>{{ 'অর্ডার নিশ্চিত করুন' if is_open else 'অর্ডার নেওয়া বন্ধ' }} · ৳{{ cart.total|bn }}</button></form>
+<aside class="panel summary"><h2>আপনার অর্ডার</h2>{% for line in cart.lines %}<div class="summary-line"><img src="{{ food_image(line.dish.image) }}" alt=""><span><b>{{ line.dish.name }}</b><small>পরিমাণ {{ line.quantity|bn }}</small></span><strong>৳{{ line.total|bn }}</strong></div>{% endfor %}<div class="totals"><p><span>খাবারের দাম</span>৳{{ cart.subtotal|bn }}</p><p><span>ডেলিভারি চার্জ</span>৳{{ cart.fee|bn }}</p><p class="grand-total"><strong>সর্বমোট</strong><strong>৳{{ cart.total|bn }}</strong></p></div></aside></div></section>{% endblock %}

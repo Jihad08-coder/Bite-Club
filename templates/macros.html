@@ -1,0 +1,12 @@
+{% macro icon(name, size=20) -%}
+<svg class="icon" width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="{{ url_for('static',filename='icons.svg') }}#{{ name }}"></use></svg>
+{%- endmacro %}
+{% macro csrf_field() %}<input type="hidden" name="csrf" value="{{ csrf }}">{% endmacro %}
+{% macro brand() %}<a class="brand" href="{{ url_for('shop.menu') }}" aria-label="Bite Club মেনু"><span class="brand-mark">{{ icon('brand',31) }}</span><span lang="en">Bite<span class="brand-second">Club</span><b>.</b></span></a>{% endmacro %}
+{% macro add(item, hero=false, open=true) %}
+{% if g.user and g.user.role=='admin' %}
+<a class="{{ 'btn btn-primary hero-add' if hero else 'add-button' }}" href="{{ url_for('admin.edit_dish',dish_id=item.id) }}" aria-label="{{ item.name }} সম্পাদনা করুন">{{ icon('edit',18) }}{% if hero %}সম্পাদনা করুন{% endif %}</a>
+{% else %}
+<form class="quick-add" action="{{ url_for('shop.change_cart') }}" method="post">{{ csrf_field() }}<input type="hidden" name="id" value="{{ item.id }}"><button class="{{ 'btn btn-primary hero-add' if hero else 'add-button' }}" aria-label="{{ item.name }} কার্টে যোগ করুন" {% if not item.available or not open %}disabled{% endif %}>{{ icon('plus',19) }}{% if hero %}কার্টে যোগ করুন{% endif %}</button></form>
+{% endif %}
+{% endmacro %}

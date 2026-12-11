@@ -1,0 +1,10 @@
+{% extends 'base.html' %}{% set register=mode=='register' %}{% set admin=mode=='admin' %}
+{% block title %}{{ 'অ্যাডমিন সাইন ইন' if admin else ('অ্যাকাউন্ট খুলুন' if register else 'সাইন ইন') }}{% endblock %}
+{% block content %}<section class="auth-card panel"><span class="section-icon">{{ icon('shield' if admin else 'user',26) }}</span><h1>{{ 'অ্যাডমিন সাইন ইন' if admin else ('অ্যাকাউন্ট খুলুন' if register else 'সাইন ইন') }}</h1>
+<p class="muted">{{ 'মেনু ও অর্ডার পরিচালনার জন্য প্রবেশ করুন।' if admin else 'অর্ডার দিতে ও তার অগ্রগতি দেখতে আপনার অ্যাকাউন্টে প্রবেশ করুন।' if not register else 'আপনার পছন্দের খাবার অর্ডার করুন।' }}</p>
+<form class="form-stack" method="post">{{ csrf_field() }}<input type="hidden" name="next" value="{{ target }}">
+{% if register %}<label>আপনার নাম<input name="name" autocomplete="name" maxlength="80" value="{{ request.form.get('name','') }}" required></label>{% endif %}
+<label>ইমেইল<input type="email" name="email" autocomplete="email" placeholder="name@example.com" maxlength="254" value="{{ request.form.get('email','') }}" required></label>
+<label>পাসওয়ার্ড<input type="password" name="password" autocomplete="{{ 'new-password' if register else 'current-password' }}" {% if register %}minlength="8" placeholder="অন্তত ৮ অক্ষর"{% endif %} maxlength="128" required></label>
+<button class="btn btn-primary">{{ 'অ্যাকাউন্ট খুলুন' if register else 'সাইন ইন করুন' }}</button></form>
+{% if admin %}<a class="auth-bottom" href="{{ url_for('auth.login') }}">ক্রেতা হিসেবে সাইন ইন</a>{% else %}<div class="auth-bottom">{{ 'আগেই অ্যাকাউন্ট খুলেছেন?' if register else 'নতুন ক্রেতা?' }} <a href="{{ url_for('auth.login' if register else 'auth.register',next=target) }}">{{ 'সাইন ইন করুন' if register else 'অ্যাকাউন্ট খুলুন' }}</a></div><a class="admin-access" href="{{ url_for('auth.admin_login') }}">{{ icon('shield',15) }} অ্যাডমিন সাইন ইন</a>{% endif %}</section>{% endblock %}

@@ -1,0 +1,23 @@
+{% extends 'base.html' %}{% from 'macros.html' import icon, add with context %}
+{% block content %}
+{% if featured %}<section class="hero" aria-label="হাউস স্পেশাল" aria-roledescription="ক্যারোসেল">
+{% for item in featured %}{% set words=item.name.split() %}{% set cutout=item.id==1 and item.image=='smash-burger.jpg' %}
+<article class="hero-slide" data-slide="{{ loop.index0 }}" {% if not loop.first %}hidden{% endif %}>
+<div class="hero-copy"><div class="hero-label">{{ icon('fire',16) }} হাউস স্পেশাল</div>
+<h1 class="display-type {{ 'long-title' if item.name|length > 17 }}" lang="en"><span>{{ words[:-1]|join(' ') if words|length>1 else words[0] }}</span>{% if words|length>1 %}<em>{{ words[-1] }}<span class="hero-period">.</span></em>{% endif %}</h1>
+<p>{{ item.description }}</p>{{ add(item,true,settings.is_open) }}</div>
+<div class="hero-art" aria-hidden="true"><span class="art-ring ring-outer"></span><span class="art-ring ring-inner"></span><span class="dot-field"></span><span class="art-spark spark-one">✦</span><span class="art-spark spark-two">✧</span>
+<img class="hero-food {{ 'cutout' if cutout else 'plated' }}" src="{{ food_image('hero-burger.webp' if cutout else item.image) }}" alt="" {% if loop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %}>
+<span class="price-sticker"><span>মাত্র</span><strong>৳{{ item.price|bn }}</strong></span></div>
+</article>{% endfor %}
+{% if featured|length>1 %}<div class="hero-pager js-only"><div class="slide-dots">{% for item in featured %}<button data-slide-to="{{ loop.index0 }}" class="slide-dot {{ 'current' if loop.first }}" aria-label="{{ item.name }} দেখুন" aria-pressed="{{ 'true' if loop.first else 'false' }}"></button>{% endfor %}</div><div class="slide-arrows"><button data-slide-step="-1" aria-label="আগের স্পেশাল">{{ icon('prev',15) }}</button><button data-slide-step="1" aria-label="পরের স্পেশাল">{{ icon('next',15) }}</button></div></div>{% endif %}</section>{% endif %}
+{% if not settings.is_open %}<p class="notice info">অর্ডার নেওয়া সাময়িক বন্ধ। আমাদের মেনু ঘুরে দেখতে পারেন।</p>{% endif %}
+<section id="menu" class="menu-section"><div class="section-heading"><div class="menu-heading"><span class="heading-mark"></span><h2>আমাদের মেনু</h2></div>
+<form action="/#menu" method="get" class="search-box" role="search">{% if selected %}<input type="hidden" name="category" value="{{ selected }}">{% endif %}<input type="hidden" name="sort" value="{{ sort }}"><button type="submit" class="search-submit" aria-label="খুঁজুন">{{ icon('search',19) }}</button><input type="search" name="q" aria-label="খাবার খুঁজুন" placeholder="পছন্দের খাবার খুঁজুন…" value="{{ query }}" maxlength="100"></form></div>
+<div class="menu-tools"><nav class="category-list" aria-label="খাবারের ক্যাটাগরি"><a data-menu-filter class="chip {{ 'chosen' if not selected }}" href="{{ url_for('shop.menu',q=query or none,sort=sort if sort!='popular' else none) }}#menu" {% if not selected %}aria-current="true"{% endif %}>{{ icon('grid',17) }}সব খাবার</a>
+{% for cat in categories %}<a data-menu-filter class="chip {{ 'chosen' if selected==cat.id }}" href="{{ url_for('shop.menu',category=cat.id,q=query or none,sort=sort if sort!='popular' else none) }}#menu" {% if selected==cat.id %}aria-current="true"{% endif %}>{{ icon(cat.icon,19) }}{{ cat.name }}</a>{% endfor %}</nav>
+<form class="sort-form" action="/#menu" method="get">{% if selected %}<input type="hidden" name="category" value="{{ selected }}">{% endif %}{% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}{{ icon('sort',17) }}<select name="sort" aria-label="মেনু সাজান"><option value="popular">মেনু ক্রম</option><option value="low" {% if sort=='low' %}selected{% endif %}>কম দাম আগে</option><option value="high" {% if sort=='high' %}selected{% endif %}>বেশি দাম আগে</option></select><noscript><button>সাজান</button></noscript></form></div>
+{% if foods %}<div class="food-grid">{% for item in foods %}<article class="food-card"><div class="food-image"><img src="{{ food_image(item.image) }}" alt="{{ item.name }}" width="850" height="620" loading="{{ 'eager' if loop.index<=3 else 'lazy' }}"><span class="category-tag">{{ icon(item.icon,14) }}{{ item.category }}</span>{% if not item.available %}<span class="sold-out">এখন পাওয়া যাচ্ছে না</span>{% endif %}</div>
+<div class="food-info"><h3>{{ item.name }}</h3><p>{{ item.description }}</p><div class="card-bottom"><strong class="price">৳{{ item.price|bn }}</strong>{{ add(item,false,settings.is_open) }}</div></div></article>{% endfor %}</div>
+{% else %}<div class="empty-state">{{ icon('search',38) }}<h3>কোনো খাবার পাওয়া যায়নি</h3><a class="btn btn-light" href="/#menu" data-menu-filter>সব খাবার দেখুন</a></div>{% endif %}
+</section>{% endblock %}

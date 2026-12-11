@@ -1,0 +1,21 @@
+{% from 'macros.html' import icon, brand, csrf_field with context %}
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f8f6ef"><title>{% block title %}খাবারের মেনু{% endblock %} · Bite Club</title>
+<link rel="icon" href="{{ url_for('static',filename='favicon.svg') }}">
+<link rel="stylesheet" href="{{ url_for('static',filename='style.css') }}"><script defer src="{{ url_for('static',filename='app.js') }}"></script></head>
+<body><a class="skip" href="#main">মূল অংশে যান</a>
+<header class="site-header"><div class="shell header-inner">{{ brand() }}
+<nav class="main-nav" aria-label="প্রধান নেভিগেশন">
+<a class="{{ 'active' if request.endpoint=='shop.menu' }}" href="{{ url_for('shop.menu') }}#menu">{{ icon('plate',17) }} মেনু</a>
+{% if g.user and g.user.role=='admin' %}<a class="{{ 'active' if request.blueprint=='admin' }}" href="{{ url_for('admin.orders') }}">{{ icon('shield',17) }} অ্যাডমিন প্যানেল</a>
+{% else %}<a class="{{ 'active' if request.endpoint in ['shop.orders','shop.order'] }}" href="{{ url_for('shop.orders') }}">{{ icon('receipt',17) }} আমার অর্ডার</a>{% endif %}</nav>
+<div class="header-actions">
+{% if g.user %}<details class="account-menu"><summary class="account-link">{{ icon('user',19) }}<span>{{ g.user.name }}</span></summary><div class="account-popup"><p>{{ g.user.email }}</p><form action="{{ url_for('auth.logout') }}" method="post">{{ csrf_field() }}<button class="text-button">{{ icon('logout',16) }} সাইন আউট</button></form></div></details>
+{% else %}<a class="account-link" href="{{ url_for('auth.login') }}">{{ icon('user',19) }}<span>সাইন ইন</span></a>{% endif %}
+{% if not g.user or g.user.role=='customer' %}<a class="cart-link" href="{{ url_for('shop.cart') }}" {% if request.endpoint not in ['shop.cart','shop.checkout'] %}data-open-cart{% endif %}>{{ icon('bag',18) }}<span>কার্ট</span><b data-cart-count>{{ cart_count|bn }}</b></a>{% endif %}</div></div></header>
+<main id="main" class="shell main">{% with messages=get_flashed_messages(with_categories=true) %}{% if messages %}<div class="messages" aria-live="polite">{% for category,message in messages %}<p class="notice {{ category }}">{{ message }}</p>{% endfor %}</div>{% endif %}{% endwith %}{% block content %}{% endblock %}</main>
+<footer class="site-footer"><div class="shell footer-inner">{{ brand() }}<nav aria-label="ফুটার"><a href="{{ url_for('shop.menu') }}#menu">মেনু</a><a href="{{ url_for('admin.orders') if g.user and g.user.role=='admin' else url_for('auth.admin_login') }}">{{ icon('shield',15) }} অ্যাডমিন প্রবেশ</a><a href="{{ url_for('shop.credits') }}">ছবির স্বীকৃতি</a></nav></div></footer>
+<dialog id="cart-drawer" class="drawer" aria-labelledby="drawer-title"><div class="drawer-head"><h2 id="drawer-title">আপনার কার্ট</h2><button type="button" class="icon-button" data-close-cart aria-label="কার্ট বন্ধ করুন">{{ icon('close') }}</button></div><div id="cart-panel"></div></dialog>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body></html>

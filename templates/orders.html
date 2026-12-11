@@ -1,0 +1,3 @@
+{% extends 'base.html' %}{% block title %}আমার অর্ডার{% endblock %}{% block content %}<section class="page-section narrow"><h1>আমার অর্ডার</h1>
+{% if orders %}<div class="order-list">{% for o in orders %}<a class="panel order-link" href="{{ url_for('shop.order',order_id=o.id) }}"><span><b>#BC-{{ '%04d'|format(o.id) }}</b><small>{{ o.created|dhaka }}</small></span><span class="status status-{{ o.status }}">{{ statuses[o.status] }}</span><strong>৳{{ (o.subtotal+o.delivery_fee)|bn }}</strong>{{ icon('next',17) }}</a>{% endfor %}</div>
+{% else %}<div class="panel empty-state">{{ icon('receipt',42) }}<h2>এখনও কোনো অর্ডার নেই</h2><a class="btn btn-primary" href="/#menu">মেনু দেখুন</a></div>{% endif %}</section>{% endblock %}

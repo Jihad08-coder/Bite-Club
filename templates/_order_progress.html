@@ -1,0 +1,21 @@
+{% from 'macros.html' import csrf_field with context %}
+<div class="order-heading" data-status="{{ order.status }}">
+  <h1>অর্ডার #BC-{{ '%04d'|format(order.id) }}</h1>
+  <span class="status status-{{ order.status }}">{{ statuses[order.status] }}</span>
+</div>
+<section class="panel tracking" aria-labelledby="progress-title">
+  <h2 id="progress-title">অর্ডারের অগ্রগতি</h2>
+  <ol class="order-timeline">
+    {% for event in events %}
+    <li {% if loop.last %}aria-current="step"{% endif %}>
+      <strong>{{ 'অর্ডার গ্রহণ করা হয়েছে' if event.status=='pending' else statuses[event.status] }}</strong>
+      {% if event.occurred %}<time datetime="{{ event.occurred|replace(' ','T') }}Z">{{ event.occurred|dhaka }}</time>{% endif %}
+    </li>
+    {% endfor %}
+  </ol>
+  {% if not admin_view and order.status=='pending' %}
+  <form method="post" action="{{ url_for('shop.cancel_order',order_id=order.id) }}" data-confirm="এই অর্ডারটি বাতিল করতে চান?">
+    {{ csrf_field() }}<button class="danger-button">অর্ডার বাতিল করুন</button>
+  </form>
+  {% endif %}
+</section>

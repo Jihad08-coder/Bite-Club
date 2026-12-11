@@ -1,0 +1,5 @@
+{% extends 'base.html' %}
+{% block title %}অ্যাডমিন প্যানেল{% endblock %}
+{% block content %}<section class="page-section admin-page"><header class="admin-heading"><span class="section-icon">{{ icon('shield',26) }}</span><h1>অ্যাডমিন প্যানেল</h1></header><nav class="admin-tabs" aria-label="অ্যাডমিন নেভিগেশন">
+{% for key,label,endpoint in [('orders','অর্ডার','admin.orders'),('menu','খাবারের মেনু','admin.menu'),('categories','ক্যাটাগরি','admin.categories'),('settings','সেটিংস','admin.preferences')] %}<a class="{{ 'selected' if tab==key }}" href="{{ url_for(endpoint) }}">{{ label }}</a>{% endfor %}</nav>
+{% block admin_content %}{% endblock %}</section>{% endblock %}
